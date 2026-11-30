@@ -300,21 +300,27 @@ public class SliderVolumizer implements OnSliderTouchListener, OnChangeListener,
         final boolean zenMuted = isZenMuted();
         mSlider.setEnabled(!zenMuted);
         if (zenMuted) {
-            mSlider.setValue(mLastAudibleStreamVolume);
+            setSliderValue(mLastAudibleStreamVolume);
         } else if (mNotificationOrRing && (mRingerMode == AudioManager.RINGER_MODE_VIBRATE
                 || mRingerMode == AudioManager.RINGER_MODE_SILENT)) {
             // For ringer-mode affected streams, show volume as zero when ringermode is vibrate
             if (mStreamType == AudioManager.STREAM_RING) {
-                mSlider.setValue(0.0f);
+                setSliderValue(0.0f);
             } else if (mStreamType == AudioManager.STREAM_NOTIFICATION && mMuted) {
-                mSlider.setValue(0.0f);
+                setSliderValue(0.0f);
                 mSlider.setEnabled(false);
             }
         } else if (mMuted) {
-            mSlider.setValue(0.0f);
+            setSliderValue(0.0f);
         } else {
-            mSlider.setValue(mLastProgress > -1 ? mLastProgress : mOriginalStreamVolume);
+            setSliderValue(mLastProgress > -1 ? mLastProgress : mOriginalStreamVolume);
         }
+    }
+
+    // Streams can have a minimum above 0 (e.g. ring with an alert slider), and Slider throws
+    // for values outside its range, so show muted streams at the lowest step instead.
+    private void setSliderValue(float value) {
+        mSlider.setValue(Math.max(mSlider.getValueFrom(), Math.min(value, mSlider.getValueTo())));
     }
 
     @Override
